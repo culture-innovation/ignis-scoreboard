@@ -3,67 +3,102 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f2f4f6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>IGNIS 연말대회 · 루돌프 × 산타</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- 로그인 -->
 <div class="login" id="login" hidden>
-  <form class="login-card" id="loginForm" autocomplete="on">
-    <div class="login-brand">IGNIS <span>연말대회</span></div>
-    <div class="login-vs"><b class="r">루돌프</b> × <b class="s">산타</b></div>
-    <label for="loginName">이름</label>
-    <input id="loginName" name="username" autocomplete="username" required maxlength="20" placeholder="홍길동">
-    <label for="loginPin">비밀번호</label>
-    <input id="loginPin" name="password" type="password" inputmode="numeric" autocomplete="current-password" required maxlength="8" placeholder="숫자 4자리">
+  <form class="login-in" id="loginForm" autocomplete="on">
+    <p class="login-eyebrow">IGNIS 연말대회 · 12월 13일</p>
+    <h1 class="login-title">이름과 비밀번호를<br>입력해 주세요</h1>
+    <label class="field">
+      <span>이름</span>
+      <input id="loginName" name="username" autocomplete="username" required maxlength="20" placeholder="예) 홍길동">
+    </label>
+    <label class="field">
+      <span>비밀번호</span>
+      <input id="loginPin" name="password" type="password" inputmode="numeric" autocomplete="current-password" required maxlength="8" placeholder="숫자 4자리">
+    </label>
     <p class="login-msg" id="loginMsg"></p>
-    <button type="submit" class="primary" id="loginBtn">들어가기</button>
+    <div class="login-bottom">
+      <button type="submit" class="btn-primary" id="loginBtn">들어가기</button>
+    </div>
   </form>
 </div>
 
-<header class="top">
-  <div class="bar">
-    <div class="brand">IGNIS <span>연말대회</span></div>
-    <button type="button" class="me" id="me" hidden></button>
-    <div class="live" id="live"><i></i><span>연결 중</span></div>
-    <div class="zoom" aria-label="화면 배율">
-      <button type="button" id="zoomOut" aria-label="작게">−</button>
-      <button type="button" id="zoomReset" aria-label="원래 크기">100%</button>
-      <button type="button" id="zoomIn" aria-label="크게">+</button>
+<!-- 상단 -->
+<header class="nav" id="nav">
+  <div class="nav-row">
+    <div class="nav-title"><i class="live" id="live" title="연결 중"></i>IGNIS 연말대회</div>
+    <div class="mini" id="mini" aria-hidden="true">
+      <span class="r">루돌프 <b id="miniR">0</b></span><em>:</em><span class="s"><b id="miniS">0</b> 산타</span>
     </div>
+    <button type="button" class="me" id="me" hidden></button>
   </div>
-  <div class="score">
-    <div class="team r"><b>루돌프</b><strong id="rPts">0</strong></div>
-    <div class="mid"><em>:</em><small id="progress">0 / 24경기</small></div>
-    <div class="team s"><strong id="sPts">0</strong><b>산타</b></div>
+  <div class="seg" id="seg" role="tablist">
+    <button type="button" data-tab="mine" role="tab">내 대진</button>
+    <button type="button" data-tab="round" role="tab">라운드</button>
+    <button type="button" data-tab="all" role="tab">전체 결과</button>
   </div>
-  <div class="sub">
-    <span>획득 게임 <b class="r" id="rGames">0</b> : <b class="s" id="sGames">0</b></span>
-    <span id="status" class="status">결과 입력 전</span>
-  </div>
-  <nav class="tabs" id="tabs"></nav>
 </header>
 
 <main class="layout" id="layout">
-  <section id="view-rounds"></section>
-  <section id="view-other" hidden></section>
-  <p class="rule">게임 합산 8게임 · 승 3점 · 무 1점 · 패 -1점 · 총 승점으로 승리팀 결정</p>
+  <!-- 현재 점수 -->
+  <section class="hero" id="hero">
+    <div class="hero-status" id="status">결과 입력 전</div>
+    <div class="hero-score">
+      <div class="team r"><span>루돌프</span><strong id="rPts">0</strong></div>
+      <em>:</em>
+      <div class="team s"><span>산타</span><strong id="sPts">0</strong></div>
+    </div>
+    <div class="hero-meta">
+      <span>획득 게임 <b id="rGames">0</b> : <b id="sGames">0</b></span>
+      <span id="progress">0 / 24경기</span>
+    </div>
+    <div class="hero-bar"><i id="progressBar"></i></div>
+  </section>
+  <section id="view"></section>
+  <p class="foot">게임 합산 8게임 · 승 3점 · 무 1점 · 패 -1점</p>
 </main>
 
+<!-- 점수 입력 -->
 <div class="sheet" id="sheet" hidden>
   <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
-    <div class="sheet-head">
-      <div id="sheetTitle"></div>
-      <button type="button" class="x" id="sheetClose" aria-label="닫기">×</button>
-    </div>
+    <div class="grab"></div>
+    <h2 id="sheetTitle"></h2>
     <div class="pick r"><div class="who" id="pickRName"></div><div class="chips" id="pickR"></div></div>
     <div class="pick s"><div class="who" id="pickSName"></div><div class="chips" id="pickS"></div></div>
     <p class="hint" id="pickHint"></p>
     <div class="sheet-actions">
-      <button type="button" class="ghost" id="btnClear">점수 지우기</button>
-      <button type="button" class="primary" id="btnSave">저장</button>
+      <button type="button" class="btn-sub" id="btnClear">지우기</button>
+      <button type="button" class="btn-primary" id="btnSave">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 내 메뉴 -->
+<div class="sheet" id="menu" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="grab"></div>
+    <h2 id="menuTitle"></h2>
+    <p class="menu-role" id="menuRole"></p>
+    <div class="menu-row">
+      <span>글자 크기</span>
+      <div class="zoom">
+        <button type="button" id="zoomOut" aria-label="작게">−</button>
+        <button type="button" id="zoomReset" aria-label="원래 크기">100%</button>
+        <button type="button" id="zoomIn" aria-label="크게">+</button>
+      </div>
+    </div>
+    <div class="sheet-actions">
+      <button type="button" class="btn-sub" id="btnLogout">로그아웃</button>
+      <button type="button" class="btn-primary" id="btnMenuClose">닫기</button>
     </div>
   </div>
 </div>

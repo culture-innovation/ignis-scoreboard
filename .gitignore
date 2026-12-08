@@ -1,3 +1,6 @@
 config.js
 _site/
 .vercel
+
+.vercel
+.env*
