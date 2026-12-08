@@ -1,4 +1,4 @@
-/* IGNIS 연말대회 실시간 점수판 v1 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
+/* IGNIS 연말대회 실시간 점수판 v1.1 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
 (() => {
   "use strict";
   const KEY = "ignis2026";
@@ -23,7 +23,8 @@
   }
   const sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false } });
 
-  const state = { matches: new Map(), players: [], tab: null, open: null, pick: { r: null, s: null }, dirty: false, me: null };
+  const state = { matches: new Map(), players: [], tab: null, open: null, pick: { r: null, s: null }, dirty: false, me: null, who: "" };
+  try { state.who = localStorage.getItem(`${KEY}.who`) || ""; } catch (e) { /* 무시 */ }
   const isStaff = () => state.me && state.me.role === "staff";
 
   /* ---------- 로그인: 일반 회원(보기) · 운영진(입력) — 확인은 서버 함수에서 ---------- */
@@ -65,7 +66,9 @@
     if (error) { $("loginMsg").textContent = loginError(error); return; }
     if (!data) { $("loginMsg").textContent = "이름 또는 비밀번호가 맞지 않습니다."; $("loginPin").value = ""; return; }
     $("loginPin").value = "";
+    state.who = "";
     setMe({ name, pin, role: data });
+    if (state.matches.size) setTab(data === "staff" ? firstOpenRound() : "mine");
   };
   $("me").onclick = () => { closeSheet(); state.me = null; saveSession(null); $("loginName").value = ""; showLogin(); render(); };
   async function restoreSession() {
@@ -112,6 +115,11 @@
   function renderTabs() {
     const nav = $("tabs");
     nav.textContent = "";
+    const mine = el("button", "", "내 대진");
+    mine.type = "button";
+    if (state.tab === "mine") mine.classList.add("on");
+    mine.onclick = () => setTab("mine");
+    nav.append(mine);
     for (const r of ROUNDS) {
       const ms = [...state.matches.values()].filter((m) => m.round === r.n);
       const k = ms.filter(done).length;
@@ -123,11 +131,22 @@
       b.onclick = () => setTab(`r${r.n}`);
       nav.append(b);
     }
-    const p = el("button", "", "개인 기록");
-    p.type = "button";
-    if (state.tab === "players") p.classList.add("on");
-    p.onclick = () => setTab("players");
-    nav.append(p);
+    const all = el("button", "", "전체 결과");
+    all.type = "button";
+    if (state.tab === "all") all.classList.add("on");
+    all.onclick = () => setTab("all");
+    nav.append(all);
+  }
+
+  /* 대회 당일 시계로 라운드 상태: now · past · future · ""(당일 아님) */
+  const EVENT_DAY = "2026-12-13";
+  function roundClock(n) {
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    if (today !== EVENT_DAY) return "";
+    const [a, b] = ROUNDS[n - 1].time.split(" – ").map((t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; });
+    const now = d.getHours() * 60 + d.getMinutes();
+    return now < a ? "future" : now >= b ? "past" : "now";
   }
 
   function renderRound() {
@@ -170,47 +189,132 @@
     return card;
   }
 
-  function renderPlayers() {
-    const view = $("view-players");
+  /* ---------- 내 대진: 몇 라운드 · 어느 코트 · 파트너 · 상대 · 결과 ---------- */
+  function renderMine() {
+    const view = $("view-other");
     view.textContent = "";
-    const stat = new Map(state.players.map((p) => [p.name, { 남복: 0, 여복: 0, 혼복: 0, w: 0, d: 0, l: 0, diff: 0 }]));
-    for (const m of state.matches.values()) {
-      const res = result(m);
-      for (const [side, names] of [["R", [m.r1, m.r2]], ["S", [m.s1, m.s2]]]) {
-        for (const nm of names) {
-          const s = stat.get(nm);
-          if (!s) continue;
-          s[m.event]++;
-          if (!res) continue;
-          if (res === "D") s.d++; else if (res === side) s.w++; else s.l++;
-          s.diff += side === "R" ? m.r_score - m.s_score : m.s_score - m.r_score;
-        }
-      }
-    }
+    const byName = new Map(state.players.map((p) => [p.name, p]));
+    if (!state.who || !byName.has(state.who)) state.who = state.me && byName.has(state.me.name) ? state.me.name : "";
+
+    const pickRow = el("div", "who-pick");
+    pickRow.append(el("label", "", "선수"));
+    const sel = el("select");
+    sel.setAttribute("aria-label", "대진 볼 선수");
+    if (!state.who) sel.append(new Option("선수를 고르세요", ""));
     for (const team of ["R", "S"]) {
-      const box = el("div", `ptable ${team.toLowerCase()}`);
-      const tb = el("table");
-      const hr = el("tr");
-      hr.append(el("th", "t", TEAM[team]));
-      for (const h of ["남복", "여복", "혼복", "출전", "승", "무", "패", "득실"]) hr.append(el("th", "", h));
-      const thead = el("thead"); thead.append(hr); tb.append(thead);
-      const body = el("tbody");
-      const list = state.players.filter((p) => p.team === team);
-      list.forEach((p, i) => {
-        const s = stat.get(p.name);
-        const tr = el("tr");
-        if (p.gender === "M" && list[i + 1] && list[i + 1].gender === "W") tr.classList.add("gsep");
-        const nm = el("td", "nm", p.name);
-        nm.append(p.captain ? el("small", "cap", "팀장") : el("small", "", p.gender === "M" ? "남" : "여"));
-        tr.append(nm);
-        for (const k of ["남복", "여복", "혼복"]) tr.append(el("td", s[k] ? "" : "z", s[k] || "·"));
-        tr.append(el("td", "", s.남복 + s.여복 + s.혼복));
-        tr.append(el("td", "w", s.w), el("td", "", s.d), el("td", "", s.l));
-        tr.append(el("td", "", s.diff > 0 ? `+${s.diff}` : s.diff));
-        body.append(tr);
-      });
-      tb.append(body);
-      box.append(tb);
+      const og = document.createElement("optgroup");
+      og.label = TEAM[team];
+      for (const p of state.players.filter((x) => x.team === team)) og.append(new Option(p.name, p.name));
+      sel.append(og);
+    }
+    sel.value = state.who;
+    sel.onchange = () => { state.who = sel.value; try { localStorage.setItem(`${KEY}.who`, state.who); } catch (e) { /* 무시 */ } render(); };
+    pickRow.append(sel);
+    if (state.me && state.who !== state.me.name && byName.has(state.me.name)) {
+      const back = el("button", "link", "내 대진");
+      back.type = "button";
+      back.onclick = () => { state.who = state.me.name; render(); };
+      pickRow.append(back);
+    }
+    view.append(pickRow);
+    if (!state.who) { view.append(el("p", "note-row", "대진에 없는 운영진은 위에서 선수를 골라 보세요")); return; }
+
+    const me = byName.get(state.who);
+    const side = me.team;
+    const mine = [...state.matches.values()].filter((m) => [m.r1, m.r2, m.s1, m.s2].includes(me.name));
+    let w = 0, d = 0, l = 0, diff = 0;
+    for (const m of mine) {
+      const res = result(m);
+      if (!res) continue;
+      if (res === "D") d++; else if (res === side) w++; else l++;
+      diff += side === "R" ? m.r_score - m.s_score : m.s_score - m.r_score;
+    }
+    const sum = el("div", `me-card ${side.toLowerCase()}`);
+    const h = el("div", "me-name");
+    h.append(el("b", "", me.name), el("span", "team", TEAM[side]));
+    if (me.captain) h.append(el("span", "cap", "팀장"));
+    const cnt = {};
+    for (const m of mine) cnt[m.event] = (cnt[m.event] || 0) + 1;
+    const stats = el("div", "me-stats");
+    for (const [k, v] of [["출전", `${mine.length}경기`], ["승", w], ["무", d], ["패", l], ["득실", diff > 0 ? `+${diff}` : diff]]) {
+      const c = el("div", "st"); c.append(el("small", "", k), el("b", "", v)); stats.append(c);
+    }
+    sum.append(h, el("div", "me-ev", Object.entries(cnt).map(([k, v]) => `${k} ${v}`).join(" · ")), stats);
+    view.append(sum);
+
+    for (const r of ROUNDS) {
+      if (r.n === 4) view.append(el("p", "note-row", "인터미션 11:40 – 11:50"));
+      const m = mine.find((x) => x.round === r.n);
+      const clock = roundClock(r.n);
+      const slot = el("div", `slot${m ? "" : " rest"}${clock === "now" ? " now" : ""}${clock === "past" ? " past" : ""}`);
+      const left = el("div", "s-when");
+      left.append(el("b", "", `${r.n}R`), el("small", "", r.time));
+      if (clock === "now") left.append(el("em", "", "지금"));
+      slot.append(left);
+      const body = el("div", "s-body");
+      if (!m) {
+        body.append(el("div", "s-rest", "휴식"));
+      } else {
+        const mySide = [m.r1, m.r2].includes(me.name) ? "R" : "S";
+        const partner = mySide === "R" ? (m.r1 === me.name ? m.r2 : m.r1) : (m.s1 === me.name ? m.s2 : m.s1);
+        const opp = mySide === "R" ? `${m.s1} · ${m.s2}` : `${m.r1} · ${m.r2}`;
+        const top = el("div", "s-top");
+        top.append(el("span", "s-court", `${m.court}코트`), el("span", "ev", m.event));
+        const res = result(m);
+        const my = mySide === "R" ? m.r_score : m.s_score;
+        const their = mySide === "R" ? m.s_score : m.r_score;
+        const tag = !res ? el("span", "res e", "결과 전")
+          : el("span", `res ${res === "D" ? "d" : res === mySide ? mySide.toLowerCase() : "lose"}`,
+            `${res === "D" ? "무" : res === mySide ? "승" : "패"} ${my} : ${their}`);
+        top.append(tag);
+        const pl = el("div", "s-line"); pl.append(el("small", "", "파트너"), el("span", "", partner));
+        const ol = el("div", "s-line"); ol.append(el("small", "", "상대"), el("span", "", opp));
+        body.append(top, pl, ol);
+      }
+      slot.append(body);
+      view.append(slot);
+    }
+  }
+
+  /* ---------- 전체 결과: 라운드별 4경기 + 라운드 승점 ---------- */
+  function renderAll() {
+    const view = $("view-other");
+    view.textContent = "";
+    const staff = isStaff();
+    for (const r of ROUNDS) {
+      if (r.n === 4) view.append(el("p", "note-row", "인터미션 11:40 – 11:50"));
+      const ms = [...state.matches.values()].filter((m) => m.round === r.n).sort((a, b) => a.court - b.court);
+      let rp = 0, sp = 0;
+      for (const m of ms) {
+        const res = result(m);
+        if (res === "R") { rp += 3; sp -= 1; } else if (res === "S") { sp += 3; rp -= 1; } else if (res === "D") { rp += 1; sp += 1; }
+      }
+      const box = el("div", "all-round");
+      const hd = el("div", "all-head");
+      hd.append(el("b", "", `${r.n}R`), el("span", "", r.time));
+      const k = ms.filter(done).length;
+      const pts = el("span", "all-pts");
+      if (k) {
+        pts.append(el("b", "r", `${TEAM.R} ${rp > 0 ? "+" : ""}${rp}`), document.createTextNode(" · "), el("b", "s", `${TEAM.S} ${sp > 0 ? "+" : ""}${sp}`));
+      } else pts.textContent = "결과 전";
+      hd.append(pts);
+      box.append(hd);
+      for (const m of ms) {
+        const res = result(m);
+        const row = el(staff ? "button" : "div", "all-row");
+        if (staff) { row.type = "button"; row.onclick = () => openSheet(m.id); }
+        const c = el("div", "a-court"); c.append(el("b", "", m.court), el("small", "", m.event));
+        const a = el("div", `a-pair r${res === "S" ? " lose" : ""}${res === "R" ? " win" : ""}`);
+        a.append(el("span", "", m.r1), el("span", "", m.r2));
+        const sc = el("div", `a-score${done(m) ? "" : " empty"}`);
+        if (done(m)) {
+          sc.append(el("b", `r${res === "S" ? " lose" : ""}`, m.r_score), el("i", "", ":"), el("b", `s${res === "R" ? " lose" : ""}`, m.s_score));
+        } else sc.textContent = staff ? "입력" : "–";
+        const b = el("div", `a-pair s${res === "R" ? " lose" : ""}${res === "S" ? " win" : ""}`);
+        b.append(el("span", "", m.s1), el("span", "", m.s2));
+        row.append(c, a, sc, b);
+        box.append(row);
+      }
       view.append(box);
     }
   }
@@ -219,10 +323,12 @@
     if (!state.matches.size) return;
     renderTop();
     renderTabs();
-    const isP = state.tab === "players";
-    $("view-rounds").hidden = isP;
-    $("view-players").hidden = !isP;
-    if (isP) renderPlayers(); else renderRound();
+    const isRound = /^r[1-6]$/.test(state.tab);
+    $("view-rounds").hidden = !isRound;
+    $("view-other").hidden = isRound;
+    if (isRound) renderRound();
+    else if (state.tab === "all") renderAll();
+    else renderMine();
   }
 
   function setTab(t) {
@@ -234,7 +340,11 @@
 
   function defaultTab() {
     const h = location.hash.slice(1);
-    if (h === "players" || /^r[1-6]$/.test(h)) return h;
+    if (h === "mine" || h === "all" || /^r[1-6]$/.test(h)) return h;
+    if (!isStaff()) return "mine";
+    return firstOpenRound();
+  }
+  function firstOpenRound() {
     for (const r of ROUNDS) {
       const ms = [...state.matches.values()].filter((m) => m.round === r.n);
       if (ms.some((m) => !done(m))) return `r${r.n}`;

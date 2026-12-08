@@ -1,15 +1,24 @@
-# IGNIS 연말대회 실시간 점수판 (v1)
+# IGNIS 연말대회 실시간 점수판 (v1.1)
 
 2026. 12. 13 (일) 루돌프 × 산타 · 모바일 웹앱
 
 - 로그인: 이름 + 비밀번호. 일반 회원은 보기만, 운영진만 점수 입력(서버 함수에서 확인 · 10분 10회 실패 시 잠금)
 - 맨 위: 현재 승점 · 획득 게임 · 진행 경기 수
-- 라운드 탭(1R~6R): 경기 카드를 눌러 점수 입력(0~8) · 저장 즉시 모든 접속자 화면에 반영
-- 개인 기록 탭: 남복 · 여복 · 혼복 · 출전 · 승 · 무 · 패 · 득실
+- 내 대진: 라운드별 코트 · 종목 · 파트너 · 상대 · 결과(내 기준), 휴식 라운드, 승 · 무 · 패 요약. 다른 선수 대진도 선택 가능
+- 1R~6R: 라운드별 경기 카드(운영진은 눌러서 점수 입력 0~8)
+- 전체 결과: 6개 라운드 결과 · 라운드 승점 한 화면
 - 승점: 승 3 · 무 1 · 패 -1
 
 ## 구성
-- 화면: `index.html` · `style.css` · `app.js` (GitHub Pages)
+- 화면: `index.html` · `style.css` · `app.js`
 - 데이터: Supabase `ignis_2026_matches` · `ignis_2026_players`(읽기 공개), Realtime 구독
 - 점수 저장: `ignis_2026_set_score` 함수만 가능(운영진 확인). 비밀번호는 DB에 해시로만 저장, 코드에 없음
-- 설정: `config.js`(Git 제외). 배포 때 Actions가 Secrets `SUPABASE_URL` · `SUPABASE_KEY`로 생성
+- 설정: `config.js`(Git 제외). 배포 때 `build.mjs`가 환경변수 `SUPABASE_URL` · `SUPABASE_KEY`로 생성
+
+## 배포
+- GitHub Pages: `.github/workflows/pages.yml` (저장소 Secrets)
+- Vercel: `vercel.json` (프로젝트 환경변수)
+
+## 수정 이력
+- v1.1 (2026-12-08): 개인 기록 → 내 대진, 전체 결과 탭 추가, Vercel 배포 설정
+- v1 (2026-12-08): 첫 배포 · 운영진 로그인
