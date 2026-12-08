@@ -1,4 +1,4 @@
-/* IGNIS 연말대회 점수판 v2.1.3 — 토스 스타일 */
+/* IGNIS 연말대회 점수판 v2.1.4 — 토스 스타일 */
 :root {
   --bg: #f2f4f6; --card: #fff;
   --ink: #191f28; --g700: #333d4b; --g600: #4e5968; --g500: #6b7684; --g400: #8b95a1; --g300: #b0b8c1; --g200: #d1d6db; --g100: #e5e8eb; --g50: #f9fafb;
@@ -7,6 +7,7 @@
   --s: #03b26c; --s-bg: #e5f8ef;      /* 산타 */
   --radius: 20px;
   --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --tap-b: calc(44px + var(--safe-b));   /* 사파리 하단 도구막대가 튀어나오는 영역 피하기 */
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; }
@@ -158,7 +159,9 @@ button.match:active, button.arow:active { background: var(--g50); }
 /* ---------- 바텀시트 ---------- */
 .sheet { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .4); display: flex; align-items: flex-end; justify-content: center; }
 .sheet[hidden] { display: none; }
-.sheet-card { width: 100%; max-width: 600px; background: var(--card); border-radius: 24px 24px 0 0; padding: 10px 20px calc(16px + var(--safe-b)); }
+body.lock { overflow: hidden; }
+.sheet { overscroll-behavior: contain; }
+.sheet-card { width: 100%; max-width: 600px; background: var(--card); border-radius: 24px 24px 0 0; padding: 10px 20px var(--tap-b); }
 .grab { width: 36px; height: 4px; border-radius: 2px; background: var(--g200); margin: 0 auto 16px; }
 .sheet-card h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
 .pick { margin-bottom: 16px; }
@@ -188,7 +191,7 @@ button.match:active, button.arow:active { background: var(--g50); }
 .login { position: fixed; inset: 0; z-index: 60; background: var(--card); overflow-y: auto; }
 .login[hidden] { display: none; }
 .login-in { max-width: 480px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column;
-  padding: calc(40px + var(--safe-t)) 24px calc(20px + var(--safe-b)); }
+  padding: calc(40px + var(--safe-t)) 24px var(--tap-b); }
 .login-eyebrow { font-size: 15px; font-weight: 600; color: var(--blue); margin: 0 0 8px; }
 .login-title { font-size: 26px; font-weight: 700; line-height: 1.38; margin: 0 0 36px; letter-spacing: -0.02em; }
 .field { display: block; margin-bottom: 22px; }

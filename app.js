@@ -1,4 +1,4 @@
-/* IGNIS 연말대회 실시간 점수판 v2.1.3 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
+/* IGNIS 연말대회 실시간 점수판 v2.1.4 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
 (() => {
   "use strict";
   const KEY = "ignis2026";
@@ -353,8 +353,9 @@
     $("menuTitle").textContent = state.me.name;
     $("menuRole").textContent = isStaff() ? "운영진 · 점수 입력 가능" : "회원 · 보기 전용";
     $("menu").hidden = false;
+    document.body.classList.add("lock");
   };
-  function closeMenu() { $("menu").hidden = true; }
+  function closeMenu() { $("menu").hidden = true; document.body.classList.remove("lock"); }
   $("btnMenuClose").onclick = closeMenu;
   $("btnLogout").onclick = () => logout();
   $("menu").onclick = (e) => { if (e.target === $("menu")) closeMenu(); };
@@ -370,8 +371,9 @@
     const sn = $("pickSName"); sn.textContent = ""; sn.append(el("b", "", TEAM.S), document.createTextNode(`${m.s1} · ${m.s2}`));
     drawChips();
     $("sheet").hidden = false;
+    document.body.classList.add("lock");
   }
-  function closeSheet() { $("sheet").hidden = true; state.open = null; }
+  function closeSheet() { $("sheet").hidden = true; state.open = null; document.body.classList.remove("lock"); }
   function drawChips(remoteNote) {
     for (const side of ["r", "s"]) {
       const box = $(side === "r" ? "pickR" : "pickS");
