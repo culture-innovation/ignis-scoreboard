@@ -1,4 +1,4 @@
-/* IGNIS 연말대회 실시간 점수판 v2.0 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
+/* IGNIS 연말대회 실시간 점수판 v2.1 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
 (() => {
   "use strict";
   const KEY = "ignis2026";
@@ -10,6 +10,7 @@
   const BREAK = "인터미션 11:40 – 11:50";
   const EVENT_DAY = "2026-12-13";
   const TOTAL = 24;
+  const MAX_PICK = 6;   // 결과 입력 버튼 0~6
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => {
     const e = document.createElement(tag);
@@ -89,11 +90,20 @@
   }
 
   /* ---------- 경기 카드(라운드 탭: 운영진은 눌러서 입력) ---------- */
-  function teamRow(side, names, score, res) {
-    const row = el("div", `trow ${side.toLowerCase()}${res && res !== side && res !== "D" ? " lose" : ""}`);
-    row.append(el("i", "tdot"), el("span", "tname", TEAM[side]), el("span", "tplayers", names));
-    row.append(el("span", `tscore${score === null ? " empty" : ""}`, score === null ? "–" : score));
-    return row;
+  /* 루돌프 왼쪽 · 산타 오른쪽, 가운데 점수 */
+  const loses = (side, res) => !!res && res !== side && res !== "D";
+  function scoreBox(m, cls) {
+    const res = result(m);
+    const sc = el("div", `${cls}${done(m) ? "" : " empty"}`);
+    if (done(m)) sc.append(el("b", loses("R", res) ? "lose" : "", m.r_score), el("em", "", ":"), el("b", loses("S", res) ? "lose" : "", m.s_score));
+    else sc.append(el("span", "", "경기 전"));
+    return sc;
+  }
+  function sideBox(m, side, cls, label) {
+    const d = el("div", `${cls} ${side.toLowerCase()}${loses(side, result(m)) ? " lose" : ""}`);
+    if (label) d.append(el("span", "tname", TEAM[side]));
+    d.append(el("span", "pl", side === "R" ? m.r1 : m.s1), el("span", "pl", side === "R" ? m.r2 : m.s2));
+    return d;
   }
   function matchCard(m) {
     const staff = isStaff();
@@ -105,9 +115,9 @@
     const badge = res === "R" ? el("span", "badge r", `${TEAM.R} 승`) : res === "S" ? el("span", "badge s", `${TEAM.S} 승`)
       : res === "D" ? el("span", "badge", "무승부") : el("span", `badge${staff ? " blue" : ""}`, staff ? "점수 입력" : "경기 전");
     head.append(badge);
-    card.append(head,
-      teamRow("R", `${m.r1} · ${m.r2}`, done(m) ? m.r_score : null, res),
-      teamRow("S", `${m.s1} · ${m.s2}`, done(m) ? m.s_score : null, res));
+    const vs = el("div", "vs");
+    vs.append(sideBox(m, "R", "side", true), scoreBox(m, "vs-score"), sideBox(m, "S", "side", true));
+    card.append(head, vs);
     if (done(m) && m.updated_by) {
       const f = el("div", "m-foot");
       f.append(el("span", "", `입력 ${m.updated_by}`));
@@ -236,26 +246,18 @@
       const ms = roundMatches(r.n);
       const box = el("div", "around");
       const hd = el("div", "around-head");
-      hd.append(el("b", "", `${r.n}R`), el("small", "", r.time));
-      const pts = el("span", "pts");
-      if (ms.some(done)) {
-        const { rp, sp } = points(ms);
-        pts.append(el("span", "r", `${TEAM.R} ${signed(rp)}`), document.createTextNode("  "), el("span", "s", `${TEAM.S} ${signed(sp)}`));
-      } else pts.textContent = "경기 전";
-      hd.append(pts);
-      box.append(hd);
+      const k = ms.filter(done).length;
+      hd.append(el("b", "", `${r.n}R`), el("small", "", r.time), el("span", "pts", k === ms.length ? "완료" : `${k} / ${ms.length}`));
+      // 팀 머리줄: 루돌프 왼쪽 · 산타 오른쪽(라운드 승점)
+      const teams = el("div", "ateams");
+      const { rp, sp } = points(ms);
+      teams.append(el("span", "r", k ? `${TEAM.R} ${signed(rp)}` : TEAM.R), el("span", "s", k ? `${signed(sp)} ${TEAM.S}` : TEAM.S));
+      box.append(hd, teams);
       for (const m of ms) {
-        const res = result(m);
         const row = el("div", "arow");
-        const c = el("div", "acourt"); c.append(el("b", "", m.court), el("small", "", m.event));
-        const pairs = el("div", "apairs");
-        const a = el("div", `r${res === "S" ? " lose" : ""}`); a.append(el("i", "tdot"), document.createTextNode(`${m.r1} · ${m.r2}`));
-        const b = el("div", `s${res === "R" ? " lose" : ""}`); b.append(el("i", "tdot"), document.createTextNode(`${m.s1} · ${m.s2}`));
-        pairs.append(a, b);
-        const sc = el("div", "ascores");
-        if (done(m)) sc.append(el("div", res === "S" ? "lose" : "", m.r_score), el("div", res === "R" ? "lose" : "", m.s_score));
-        else sc.append(el("div", "empty", "–"), el("div", "empty", "–"));
-        row.append(c, pairs, sc);
+        const c = el("div", "acenter");
+        c.append(el("small", "", `${m.court}코트 · ${m.event}`), scoreBox(m, "ascore"));
+        row.append(sideBox(m, "R", "aside"), c, sideBox(m, "S", "aside"));
         box.append(row);
       }
       view.append(box);
@@ -374,13 +376,13 @@
     for (const side of ["r", "s"]) {
       const box = $(side === "r" ? "pickR" : "pickS");
       box.textContent = "";
-      for (let v = 0; v <= 8; v++) {
+      for (let v = 0; v <= MAX_PICK; v++) {
         const b = el("button", state.pick[side] === v ? "on" : "", v);
         b.type = "button";
         b.onclick = () => {
           state.pick[side] = v;
           const other = side === "r" ? "s" : "r";
-          if (state.pick[other] === null) state.pick[other] = 8 - v;   // 8게임 합산: 반대편 자동 채움
+          if (state.pick[other] === null && 8 - v <= MAX_PICK) state.pick[other] = 8 - v;   // 8게임 합산: 반대편 자동 채움
           state.dirty = true;
           drawChips();
         };
@@ -391,7 +393,7 @@
     const hint = $("pickHint");
     hint.className = "hint";
     if (remoteNote) { hint.textContent = remoteNote; hint.classList.add("warn"); }
-    else if (r === null || s === null) hint.textContent = "양 팀 게임 수를 골라 주세요";
+    else if (r === null || s === null) hint.textContent = "경기 결과를 입력해주세요";
     else if (r + s !== 8) { hint.textContent = `합계 ${r + s}게임 · 시간 제한으로 끝난 경기만 이렇게 입력`; hint.classList.add("warn"); }
     else hint.textContent = r === s ? "무승부" : `${r > s ? TEAM.R : TEAM.S} 승`;
     $("btnSave").disabled = r === null || s === null;
