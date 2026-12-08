@@ -1,4 +1,4 @@
-/* IGNIS 연말대회 실시간 점수판 v2.1.2 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
+/* IGNIS 연말대회 실시간 점수판 v2.1.3 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
 (() => {
   "use strict";
   const KEY = "ignis2026";
@@ -381,8 +381,6 @@
         b.type = "button";
         b.onclick = () => {
           state.pick[side] = v;
-          const other = side === "r" ? "s" : "r";
-          if (state.pick[other] === null && 8 - v <= MAX_PICK) state.pick[other] = 8 - v;   // 8게임 합산: 반대편 자동 채움
           state.dirty = true;
           drawChips();
         };
@@ -394,7 +392,6 @@
     hint.className = "hint";
     if (remoteNote) { hint.textContent = remoteNote; hint.classList.add("warn"); }
     else if (r === null || s === null) hint.textContent = "경기 결과를 입력해주세요";
-    else if (r + s !== 8) { hint.textContent = `합계 ${r + s}게임 · 시간 제한으로 끝난 경기만 이렇게 입력`; hint.classList.add("warn"); }
     else hint.textContent = r === s ? "무승부" : `${r > s ? TEAM.R : TEAM.S} 승`;
     $("btnSave").disabled = r === null || s === null;
   }
