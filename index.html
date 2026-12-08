@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>IGNIS 연말대회 · 루돌프 × 산타</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="login" id="login" hidden>
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="login-brand">IGNIS <span>연말대회</span></div>
+    <div class="login-vs"><b class="r">루돌프</b> × <b class="s">산타</b></div>
+    <label for="loginName">이름</label>
+    <input id="loginName" name="username" autocomplete="username" required maxlength="20" placeholder="홍길동">
+    <label for="loginPin">비밀번호</label>
+    <input id="loginPin" name="password" type="password" inputmode="numeric" autocomplete="current-password" required maxlength="8" placeholder="숫자 4자리">
+    <p class="login-msg" id="loginMsg"></p>
+    <button type="submit" class="primary" id="loginBtn">들어가기</button>
+  </form>
+</div>
+
+<header class="top">
+  <div class="bar">
+    <div class="brand">IGNIS <span>연말대회</span></div>
+    <button type="button" class="me" id="me" hidden></button>
+    <div class="live" id="live"><i></i><span>연결 중</span></div>
+    <div class="zoom" aria-label="화면 배율">
+      <button type="button" id="zoomOut" aria-label="작게">−</button>
+      <button type="button" id="zoomReset" aria-label="원래 크기">100%</button>
+      <button type="button" id="zoomIn" aria-label="크게">+</button>
+    </div>
+  </div>
+  <div class="score">
+    <div class="team r"><b>루돌프</b><strong id="rPts">0</strong></div>
+    <div class="mid"><em>:</em><small id="progress">0 / 24경기</small></div>
+    <div class="team s"><strong id="sPts">0</strong><b>산타</b></div>
+  </div>
+  <div class="sub">
+    <span>획득 게임 <b class="r" id="rGames">0</b> : <b class="s" id="sGames">0</b></span>
+    <span id="status" class="status">결과 입력 전</span>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+
+<main class="layout" id="layout">
+  <section id="view-rounds"></section>
+  <section id="view-players" hidden></section>
+  <p class="rule">게임 합산 8게임 · 승 3점 · 무 1점 · 패 -1점 · 총 승점으로 승리팀 결정</p>
+</main>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <div id="sheetTitle"></div>
+      <button type="button" class="x" id="sheetClose" aria-label="닫기">×</button>
+    </div>
+    <div class="pick r"><div class="who" id="pickRName"></div><div class="chips" id="pickR"></div></div>
+    <div class="pick s"><div class="who" id="pickSName"></div><div class="chips" id="pickS"></div></div>
+    <p class="hint" id="pickHint"></p>
+    <div class="sheet-actions">
+      <button type="button" class="ghost" id="btnClear">점수 지우기</button>
+      <button type="button" class="primary" id="btnSave">저장</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
