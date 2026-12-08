@@ -1,4 +1,4 @@
-/* IGNIS 연말대회 실시간 점수판 v2.1.1 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
+/* IGNIS 연말대회 실시간 점수판 v2.1.2 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
 (() => {
   "use strict";
   const KEY = "ignis2026";
@@ -285,7 +285,7 @@
   function defaultTab() {
     const h = location.hash.slice(1);
     if (["mine", "round", "all"].includes(h)) return h;
-    return isStaff() ? "round" : "mine";
+    return "all";
   }
 
   /* 큰 점수판이 가려지면 상단에 작은 점수 */
@@ -336,7 +336,7 @@
     state.who = ""; store.set("who", null);
     state.round = firstOpenRound();
     setMe({ name, pin, role: data });
-    setTab(data === "staff" ? "round" : "mine");
+    setTab("all");
   };
   async function restoreSession() {
     const s = loadSession();
