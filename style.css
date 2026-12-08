@@ -1,4 +1,4 @@
-/* IGNIS 연말대회 점수판 v2.1 — 토스 스타일 */
+/* IGNIS 연말대회 점수판 v2.1.1 — 토스 스타일 */
 :root {
   --bg: #f2f4f6; --card: #fff;
   --ink: #191f28; --g700: #333d4b; --g600: #4e5968; --g500: #6b7684; --g400: #8b95a1; --g300: #b0b8c1; --g200: #d1d6db; --g100: #e5e8eb; --g50: #f9fafb;
@@ -133,7 +133,7 @@ button.match:active, button.arow:active { background: var(--g50); }
 .line small { width: 34px; flex: 0 0 auto; font-size: 13px; color: var(--g400); padding-top: 2px; }
 .rest-text { font-size: 15px; font-weight: 600; color: var(--g400); align-self: center; }
 
-/* 전체 결과 */
+/* 전체 대진 */
 .around { background: var(--card); border-radius: var(--radius); padding: 6px 0; margin-bottom: 12px; }
 .around-head { display: flex; align-items: baseline; gap: 8px; padding: 12px 20px 8px; }
 .around-head b { font-size: 18px; }

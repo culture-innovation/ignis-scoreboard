@@ -1,4 +1,4 @@
-/* IGNIS 연말대회 실시간 점수판 v2.1 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
+/* IGNIS 연말대회 실시간 점수판 v2.1.1 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
 (() => {
   "use strict";
   const KEY = "ignis2026";
@@ -89,7 +89,7 @@
     for (const b of $("seg").querySelectorAll("button")) b.classList.toggle("on", b.dataset.tab === state.tab);
   }
 
-  /* ---------- 경기 카드(라운드 탭: 운영진은 눌러서 입력) ---------- */
+  /* ---------- 경기 카드(라운드별 탭: 운영진은 눌러서 입력) ---------- */
   /* 루돌프 왼쪽 · 산타 오른쪽, 가운데 점수 */
   const loses = (side, res) => !!res && res !== side && res !== "D";
   function scoreBox(m, cls) {
@@ -239,7 +239,7 @@
     }
   }
 
-  /* ---------- 전체 결과(보기 전용) ---------- */
+  /* ---------- 전체 대진(보기 전용) ---------- */
   function renderAll(view) {
     for (const r of ROUNDS) {
       if (r.n === 4) view.append(el("p", "pause", BREAK));
