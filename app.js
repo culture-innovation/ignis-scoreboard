@@ -1,8 +1,9 @@
-/* IGNIS 연말대회 실시간 점수판 v2.1.4 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
+/* IGNIS 연말대회 실시간 점수판 v2.2 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
 (() => {
   "use strict";
   const KEY = "ignis2026";
   const TEAM = { R: "루돌프", S: "산타" };
+  const ORDER = ["S", "R"];   // 화면 왼쪽 산타 · 오른쪽 루돌프
   const ROUNDS = [
     { n: 1, time: "10:10 – 10:40" }, { n: 2, time: "10:40 – 11:10" }, { n: 3, time: "11:10 – 11:40" },
     { n: 4, time: "11:50 – 12:20" }, { n: 5, time: "12:20 – 12:50" }, { n: 6, time: "12:50 – 13:20" },
@@ -90,12 +91,14 @@
   }
 
   /* ---------- 경기 카드(라운드별 탭: 운영진은 눌러서 입력) ---------- */
-  /* 루돌프 왼쪽 · 산타 오른쪽, 가운데 점수 */
+  /* 산타 왼쪽 · 루돌프 오른쪽, 가운데 점수 */
+  const scoreOf = (m, side) => (side === "R" ? m.r_score : m.s_score);
   const loses = (side, res) => !!res && res !== side && res !== "D";
   function scoreBox(m, cls) {
     const res = result(m);
     const sc = el("div", `${cls}${done(m) ? "" : " empty"}`);
-    if (done(m)) sc.append(el("b", loses("R", res) ? "lose" : "", m.r_score), el("em", "", ":"), el("b", loses("S", res) ? "lose" : "", m.s_score));
+    const [a, b] = ORDER;
+    if (done(m)) sc.append(el("b", loses(a, res) ? "lose" : "", scoreOf(m, a)), el("em", "", ":"), el("b", loses(b, res) ? "lose" : "", scoreOf(m, b)));
     else sc.append(el("span", "", "경기 전"));
     return sc;
   }
@@ -112,11 +115,11 @@
     const head = el("div", "m-head");
     head.append(el("b", "", `${m.court}코트`), el("span", "", `· ${m.event}`));
     const res = result(m);
-    const badge = res === "R" ? el("span", "badge r", `${TEAM.R} 승`) : res === "S" ? el("span", "badge s", `${TEAM.S} 승`)
+    const badge = res === "R" || res === "S" ? el("span", `badge ${res.toLowerCase()}`, `${TEAM[res]} 승`)
       : res === "D" ? el("span", "badge", "무승부") : el("span", `badge${staff ? " blue" : ""}`, staff ? "점수 입력" : "경기 전");
     head.append(badge);
     const vs = el("div", "vs");
-    vs.append(sideBox(m, "R", "side", true), scoreBox(m, "vs-score"), sideBox(m, "S", "side", true));
+    vs.append(sideBox(m, ORDER[0], "side", true), scoreBox(m, "vs-score"), sideBox(m, ORDER[1], "side", true));
     card.append(head, vs);
     if (done(m) && m.updated_by) {
       const f = el("div", "m-foot");
@@ -158,7 +161,7 @@
     const sel = el("select");
     sel.setAttribute("aria-label", "대진 볼 선수");
     if (!state.who) sel.append(new Option("선수를 고르세요", ""));
-    for (const team of ["R", "S"]) {
+    for (const team of ORDER) {
       const og = document.createElement("optgroup");
       og.label = TEAM[team];
       for (const p of state.players.filter((x) => x.team === team)) og.append(new Option(p.name, p.name));
@@ -248,20 +251,49 @@
       const hd = el("div", "around-head");
       const k = ms.filter(done).length;
       hd.append(el("b", "", `${r.n}R`), el("small", "", r.time), el("span", "pts", k === ms.length ? "완료" : `${k} / ${ms.length}`));
-      // 팀 머리줄: 루돌프 왼쪽 · 산타 오른쪽(라운드 승점)
+      // 팀 머리줄: 산타 왼쪽 · 루돌프 오른쪽(라운드 승점)
       const teams = el("div", "ateams");
       const { rp, sp } = points(ms);
-      teams.append(el("span", "r", k ? `${TEAM.R} ${signed(rp)}` : TEAM.R), el("span", "s", k ? `${signed(sp)} ${TEAM.S}` : TEAM.S));
+      teams.append(el("span", "s", k ? `${TEAM.S} ${signed(sp)}` : TEAM.S), el("span", "r", k ? `${signed(rp)} ${TEAM.R}` : TEAM.R));
       box.append(hd, teams);
       for (const m of ms) {
         const row = el("div", "arow");
         const c = el("div", "acenter");
         c.append(el("small", "", `${m.court}코트 · ${m.event}`), scoreBox(m, "ascore"));
-        row.append(sideBox(m, "R", "aside"), c, sideBox(m, "S", "aside"));
+        row.append(sideBox(m, ORDER[0], "aside"), c, sideBox(m, ORDER[1], "aside"));
         box.append(row);
       }
       view.append(box);
     }
+  }
+
+  /* ---------- 팀 확인 ---------- */
+  function renderTeams(view) {
+    const games = new Map();
+    for (const m of state.matches.values()) for (const n of [m.r1, m.r2, m.s1, m.s2]) games.set(n, (games.get(n) || 0) + 1);
+    const grid = el("div", "teams");
+    for (const t of ORDER) {
+      const ps = state.players.filter((p) => p.team === t);
+      const card = el("div", `tcard ${t.toLowerCase()}`);
+      const head = el("div", "tcard-head");
+      head.append(el("b", "", TEAM[t]), el("small", "", `${ps.length}명`));
+      card.append(head);
+      for (const [g, label] of [["M", "남자"], ["W", "여자"]]) {
+        const list = ps.filter((p) => p.gender === g);
+        card.append(el("div", "tgroup", `${label} ${list.length}`));
+        for (const p of list) {
+          const b = el("button", `tperson${state.me && state.me.name === p.name ? " is-me" : ""}`);
+          b.type = "button";
+          const nm = el("span", "tp-name", p.name);
+          if (p.captain) nm.append(el("i", "cap", "팀장"));
+          b.append(nm, el("small", "", `${games.get(p.name) || 0}경기`));
+          b.onclick = () => { state.who = p.name; store.set("who", p.name); setTab("mine"); };
+          card.append(b);
+        }
+      }
+      grid.append(card);
+    }
+    view.append(grid, el("p", "thint", "이름을 누르면 그 선수의 대진을 볼 수 있어요"));
   }
 
   function render() {
@@ -272,6 +304,7 @@
     view.textContent = "";
     if (state.tab === "round") renderRound(view);
     else if (state.tab === "all") renderAll(view);
+    else if (state.tab === "team") renderTeams(view);
     else renderMine(view);
   }
 
@@ -284,8 +317,8 @@
   for (const b of $("seg").querySelectorAll("button")) b.onclick = () => setTab(b.dataset.tab);
   function defaultTab() {
     const h = location.hash.slice(1);
-    if (["mine", "round", "all"].includes(h)) return h;
-    return "all";
+    if (["team", "mine", "round", "all"].includes(h)) return h;
+    return "team";
   }
 
   /* 큰 점수판이 가려지면 상단에 작은 점수 */
@@ -336,7 +369,7 @@
     state.who = ""; store.set("who", null);
     state.round = firstOpenRound();
     setMe({ name, pin, role: data });
-    setTab("all");
+    setTab("team");
   };
   async function restoreSession() {
     const s = loadSession();
@@ -367,15 +400,15 @@
     state.open = id; state.dirty = false;
     state.pick = { r: m.r_score, s: m.s_score };
     $("sheetTitle").textContent = `${m.round}R · ${m.court}코트 · ${m.event}`;
-    const rn = $("pickRName"); rn.textContent = ""; rn.append(el("b", "", TEAM.R), document.createTextNode(`${m.r1} · ${m.r2}`));
     const sn = $("pickSName"); sn.textContent = ""; sn.append(el("b", "", TEAM.S), document.createTextNode(`${m.s1} · ${m.s2}`));
+    const rn = $("pickRName"); rn.textContent = ""; rn.append(el("b", "", TEAM.R), document.createTextNode(`${m.r1} · ${m.r2}`));
     drawChips();
     $("sheet").hidden = false;
     document.body.classList.add("lock");
   }
   function closeSheet() { $("sheet").hidden = true; state.open = null; document.body.classList.remove("lock"); }
   function drawChips(remoteNote) {
-    for (const side of ["r", "s"]) {
+    for (const side of ["s", "r"]) {
       const box = $(side === "r" ? "pickR" : "pickS");
       box.textContent = "";
       for (let v = 0; v <= MAX_PICK; v++) {

@@ -37,11 +37,12 @@
   <div class="nav-row">
     <div class="nav-title"><i class="live" id="live" title="연결 중"></i>IGNIS 연말대회</div>
     <div class="mini" id="mini" aria-hidden="true">
-      <span class="r">루돌프 <b id="miniR">0</b></span><em>:</em><span class="s"><b id="miniS">0</b> 산타</span>
+      <span class="s">산타 <b id="miniS">0</b></span><em>:</em><span class="r"><b id="miniR">0</b> 루돌프</span>
     </div>
     <button type="button" class="me" id="me" hidden></button>
   </div>
   <div class="seg" id="seg" role="tablist">
+    <button type="button" data-tab="team" role="tab">팀 확인</button>
     <button type="button" data-tab="all" role="tab">전체 대진</button>
     <button type="button" data-tab="mine" role="tab">내 대진</button>
     <button type="button" data-tab="round" role="tab">라운드별</button>
@@ -53,12 +54,12 @@
   <section class="hero" id="hero">
     <div class="hero-status" id="status">결과 입력 전</div>
     <div class="hero-score">
-      <div class="team r"><span>루돌프</span><strong id="rPts">0</strong></div>
-      <em>:</em>
       <div class="team s"><span>산타</span><strong id="sPts">0</strong></div>
+      <em>:</em>
+      <div class="team r"><span>루돌프</span><strong id="rPts">0</strong></div>
     </div>
     <div class="hero-meta">
-      <span>획득 게임 <b id="rGames">0</b> : <b id="sGames">0</b></span>
+      <span>획득 게임 <b id="sGames">0</b> : <b id="rGames">0</b></span>
       <span id="progress">0 / 24경기</span>
     </div>
     <div class="hero-bar"><i id="progressBar"></i></div>
@@ -72,8 +73,8 @@
   <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <div class="grab"></div>
     <h2 id="sheetTitle"></h2>
-    <div class="pick r"><div class="who" id="pickRName"></div><div class="chips" id="pickR"></div></div>
     <div class="pick s"><div class="who" id="pickSName"></div><div class="chips" id="pickS"></div></div>
+    <div class="pick r"><div class="who" id="pickRName"></div><div class="chips" id="pickR"></div></div>
     <p class="hint" id="pickHint"></p>
     <div class="sheet-actions">
       <button type="button" class="btn-sub" id="btnClear">지우기</button>
