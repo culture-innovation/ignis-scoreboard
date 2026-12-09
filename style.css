@@ -1,10 +1,11 @@
-/* IGNIS 연말대회 점수판 v2.2 — 토스 스타일 */
+/* IGNIS 연말대회 점수판 v2.2.1 — 토스 스타일 */
 :root {
   --bg: #f2f4f6; --card: #fff;
   --ink: #191f28; --g700: #333d4b; --g600: #4e5968; --g500: #6b7684; --g400: #8b95a1; --g300: #b0b8c1; --g200: #d1d6db; --g100: #e5e8eb; --g50: #f9fafb;
   --blue: #3182f6; --blue-press: #1b64da; --blue-bg: #e8f3ff;
-  --r: #f04452; --r-bg: #ffeeee;      /* 루돌프 */
-  --s: #03b26c; --s-bg: #e5f8ef;      /* 산타 */
+  --r: #03b26c; --r-bg: #e5f8ef;      /* 루돌프 초록 */
+  --s: #f04452; --s-bg: #ffeeee;      /* 산타 빨강 */
+  --ok: #03b26c; --danger: #f04452;   /* 연결 · 오류 표시(팀 색과 별개) */
   --radius: 20px;
   --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
   --tap-b: calc(44px + var(--safe-b));   /* 사파리 하단 도구막대가 튀어나오는 영역 피하기 */
@@ -25,8 +26,8 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .nav-row { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 20px; max-width: 600px; margin: 0 auto; }
 .nav-title { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; white-space: nowrap; }
 .live { width: 8px; height: 8px; border-radius: 50%; background: var(--g300); flex: 0 0 auto; }
-.live.on { background: var(--s); box-shadow: 0 0 0 3px rgba(3, 178, 108, .18); }
-.live.off { background: var(--r); }
+.live.on { background: var(--ok); box-shadow: 0 0 0 3px rgba(3, 178, 108, .18); }
+.live.off { background: var(--danger); }
 .mini { flex: 1; display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 14px; font-weight: 600;
   white-space: nowrap; opacity: 0; transition: opacity .15s; min-width: 0; }
 .mini.show { opacity: 1; }
@@ -190,7 +191,7 @@ body.lock { overflow: hidden; }
 .pick.r .chips button.on { background: var(--r); color: #fff; }
 .pick.s .chips button.on { background: var(--s); color: #fff; }
 .hint { min-height: 20px; font-size: 14px; font-weight: 600; color: var(--g500); margin: 0 0 14px; }
-.hint.warn { color: var(--r); }
+.hint.warn { color: var(--danger); }
 .sheet-actions { display: flex; gap: 8px; }
 .btn-primary, .btn-sub { height: 56px; border-radius: 16px; font-size: 17px; font-weight: 700; }
 .btn-primary { flex: 2; background: var(--blue); color: #fff; }
@@ -217,14 +218,14 @@ body.lock { overflow: hidden; }
   font: inherit; font-size: 18px; font-weight: 600; color: var(--ink); }
 .field input::placeholder { color: var(--g300); font-weight: 500; }
 .field input:focus { outline: 2px solid var(--blue); outline-offset: -2px; background: #fff; }
-.login-msg { min-height: 22px; font-size: 14px; font-weight: 600; color: var(--r); margin: -8px 0 12px; }
+.login-msg { min-height: 22px; font-size: 14px; font-weight: 600; color: var(--danger); margin: -8px 0 12px; }
 .login-bottom { margin-top: auto; display: flex; }
 .login-bottom .btn-primary { flex: 1; }
 
 .toast { position: fixed; left: 50%; bottom: calc(28px + var(--safe-b)); transform: translateX(-50%); z-index: 70;
   background: rgba(25, 31, 40, .92); color: #fff; padding: 13px 18px; border-radius: 14px; font-size: 15px; font-weight: 600;
   max-width: calc(100vw - 40px); text-align: center; }
-.toast.err { background: var(--r); }
+.toast.err { background: var(--danger); }
 
 /* 좁은 화면(유효 폭) */
 .w-sm .hero-score strong { font-size: 44px; }
