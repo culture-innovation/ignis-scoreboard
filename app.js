@@ -74,7 +74,7 @@
     const { rp, sp } = points(all);
     const n = all.filter(done).length;
     $("rPts").replaceChildren(String(rp), el("small", "", "P")); $("sPts").replaceChildren(String(sp), el("small", "", "P"));
-    $("miniR").textContent = `${rp}P`; $("miniS").textContent = `${sp}P`;
+    $("miniR").textContent = rp; $("miniS").textContent = sp;
     $("progress").textContent = `${n} / ${TOTAL}경기`;
     // 포인트 줄다리기: 50%에서 출발, 앞선 팀 쪽으로 밀림(차이가 클수록 더, 8~92% 사이)
     const pos = Math.min(92, Math.max(8, 50 + (50 * (sp - rp)) / (Math.abs(sp) + Math.abs(rp) + 8)));
@@ -395,7 +395,7 @@
 
   /* 큰 점수판이 가려지면 상단에 작은 점수 */
   if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([e]) => $("mini").classList.toggle("show", !e.isIntersecting), { rootMargin: "-110px 0px 0px 0px" })
+    new IntersectionObserver(([e]) => { $("mini").classList.toggle("show", !e.isIntersecting); $("nav").classList.toggle("scrolled", !e.isIntersecting); }, { rootMargin: "-110px 0px 0px 0px" })
       .observe($("hero"));
   }
 
