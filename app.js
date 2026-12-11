@@ -40,7 +40,7 @@
   const isStaff = () => !!state.me && state.me.role === "staff";
   const locked = () => !isStaff() && Date.now() < REVEAL_AT;   // 공개 전: 운영진만 대진 보기
   const OPEN_TABS = ["rules", "team"];                          // 공개 전에도 보이는 탭
-  const NO_SCORE_TABS = ["rules", "team"];                      // 상단 팀별 점수판을 숨기는 탭
+  const NO_SCORE_TABS = ["rules"];                                // 상단 팀별 점수판을 숨기는 탭
 
   /* ---------- 계산 ---------- */
   const done = (m) => m.r_score !== null && m.s_score !== null;

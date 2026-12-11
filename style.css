@@ -74,19 +74,13 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 /* 포인트 줄다리기 바 */
 .tug { position: relative; height: 12px; margin-top: 10px; border-radius: 6px; background: var(--g100); }
 .tug-s, .tug-r { position: absolute; top: 0; bottom: 0; transition: width .9s cubic-bezier(.22, 1.2, .36, 1); overflow: hidden; }
-.tug-s { left: 0; width: calc(var(--p) - 1px); border-radius: 6px 0 0 6px; background: var(--s); }
-.tug-r { right: 0; width: calc(100% - var(--p) - 1px); border-radius: 0 6px 6px 0; background: var(--r); }
-.tug-s::after, .tug-r::after { content: ""; position: absolute; inset: 0; opacity: 0;
-  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%) 0 0 / 200% 100%; }
-.tug.lead-s .tug-s::after { opacity: 1; animation: tug-shine 1.8s linear infinite reverse; }
-.tug.lead-r .tug-r::after { opacity: 1; animation: tug-shine 1.8s linear infinite; }
-.tug-knob { position: absolute; top: 50%; left: var(--p); width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%;
-  background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); transition: left .9s cubic-bezier(.22, 1.2, .36, 1); }
-.tug-knob::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--g300); transition: background .4s; }
-.tug.lead-s .tug-knob::after { background: var(--s); } .tug.lead-r .tug-knob::after { background: var(--r); }
-.tug.lead-s .tug-knob, .tug.lead-r .tug-knob { animation: tug-pulse 1.6s ease-in-out infinite; }
-@keyframes tug-shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-@keyframes tug-pulse { 0%, 100% { box-shadow: 0 1px 4px rgba(0, 0, 0, .18); } 50% { box-shadow: 0 0 0 5px rgba(0, 0, 0, .06), 0 1px 4px rgba(0, 0, 0, .18); } }
+.tug-s { left: 0; width: var(--p); border-radius: 6px 0 0 6px; background: var(--s); }
+.tug-r { right: 0; width: calc(100% - var(--p)); border-radius: 0 6px 6px 0; background: var(--r); }
+.tug-s::after, .tug-r::after { content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, .55) 0 6px, transparent 6px 12px) 0 0 / 34px 100%; }
+.tug.lead-s .tug-s::after { animation: tug-cane 0.9s linear infinite reverse; }
+.tug.lead-r .tug-r::after { animation: tug-cane 0.9s linear infinite; }
+@keyframes tug-cane { from { background-position: 0 0; } to { background-position: 34px 0; } }
 @media (prefers-reduced-motion: reduce) { .tug *, .tug *::after { animation: none !important; transition: none !important; } }
 
 .sec-title { font-size: 20px; font-weight: 700; margin: 22px 4px 10px; display: flex; align-items: baseline; gap: 8px; }
