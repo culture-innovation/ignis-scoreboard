@@ -78,8 +78,8 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .tug-r { right: 0; width: calc(100% - var(--p)); border-radius: 0 4px 4px 0; background: var(--r); }
 .tug-s::after, .tug-r::after { content: ""; position: absolute; inset: 0;
   background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, .55) 0 6px, transparent 6px 12px) 0 0 / 34px 100%; }
-.tug.live .tug-s::after { animation: tug-cane 0.9s linear infinite reverse; }
-.tug.live .tug-r::after { animation: tug-cane 0.9s linear infinite; }
+.tug.going .tug-s::after { animation: tug-cane 0.9s linear infinite reverse; }
+.tug.going .tug-r::after { animation: tug-cane 0.9s linear infinite; }
 /* 이기는 편: 디용대용 펄스 */
 .tug-s { transform-origin: left center; } .tug-r { transform-origin: right center; }
 .tug.lead-s .tug-s, .tug.lead-r .tug-r { animation: tug-boing 1.1s cubic-bezier(.3, 1.6, .5, 1) infinite; z-index: 1; }

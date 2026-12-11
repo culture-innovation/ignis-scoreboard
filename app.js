@@ -80,7 +80,7 @@
     const pos = Math.min(92, Math.max(8, 50 + (50 * (sp - rp)) / (Math.abs(sp) + Math.abs(rp) + 8)));
     const tug = $("tug");
     tug.style.setProperty("--p", `${pos}%`);
-    tug.classList.toggle("live", n > 0); tug.classList.toggle("lead-s", sp > rp); tug.classList.toggle("lead-r", rp > sp);
+    tug.classList.toggle("going", n > 0); tug.classList.toggle("lead-s", sp > rp); tug.classList.toggle("lead-r", rp > sp);
     const st = $("status");
     st.className = "hero-status";
     if (n === 0) st.textContent = "대회 시작 전";
