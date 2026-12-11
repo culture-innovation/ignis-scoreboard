@@ -81,8 +81,8 @@ body.no-score .nav.scrolled .me { display: flex; }
 .tug-r { right: 0; width: calc(100% - var(--p)); border-radius: 0 4px 4px 0; background: var(--r); }
 .tug-s::after, .tug-r::after { content: ""; position: absolute; inset: 0;
   background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, .55) 0 6px, transparent 6px 12px) 0 0 / 34px 100%; }
-.tug.going .tug-s::after { animation: tug-cane 0.9s linear infinite reverse; }
-.tug.going .tug-r::after { animation: tug-cane 0.9s linear infinite; }
+.tug.going .tug-s::after { animation: tug-cane 1.8s linear infinite reverse; }
+.tug.going .tug-r::after { animation: tug-cane 1.8s linear infinite; }
 /* 이기는 편: 은은하게 빛남 */
 .tug.lead-s .tug-s, .tug.lead-r .tug-r { animation: tug-glow 2.4s ease-in-out infinite; z-index: 1; }
 @keyframes tug-glow { 0%, 100% { box-shadow: 0 0 0 0 transparent; filter: none; } 50% { box-shadow: 0 0 6px 1px currentColor; filter: brightness(1.08); } }
