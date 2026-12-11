@@ -1,4 +1,4 @@
-/* IGNIS 연말대회 실시간 점수판 v2.5 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
+/* IGNIS 송년대회 실시간 점수판 v2.5 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
 (() => {
   "use strict";
   const KEY = "ignis2026";
@@ -322,7 +322,7 @@
   ];
   function renderRules(view) {
     const top = el("div", "rcard rtop");
-    top.append(el("b", "rtitle", "IGNIS 연말대회 경기 규칙"),
+    top.append(el("b", "rtitle", "IGNIS 송년대회 경기 규칙"),
       el("p", "rmeta", "2026. 12. 13 (일) 09:40 – 14:00\n유니온 테니스장 3 · 4 · 5 · 6코트 · 복식"));
     const pts = el("div", "rpts");
     for (const [k, v, cls] of [["승", "+3P", "win"], ["무", "+1P", "draw"], ["패", "-1P", "loss"]]) {
