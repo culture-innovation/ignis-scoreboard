@@ -1,4 +1,4 @@
-/* IGNIS 연말대회 실시간 점수판 v2.2.1 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
+/* IGNIS 연말대회 실시간 점수판 v2.3 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
 (() => {
   "use strict";
   const KEY = "ignis2026";
@@ -10,6 +10,8 @@
   ];
   const BREAK = "인터미션 11:40 – 11:50";
   const EVENT_DAY = "2026-12-13";
+  const REVEAL_AT = Date.parse("2026-12-12T18:00:00+09:00");   // 대진 공개: 12.12(토) 18:00 KST
+  const REVEAL_TEXT = "12.12(토) 18:00 공개 예정!";
   const TOTAL = 24;
   const MAX_PICK = 6;   // 결과 입력 버튼 0~6
   const $ = (id) => document.getElementById(id);
@@ -36,6 +38,7 @@
     open: null, pick: { r: null, s: null }, dirty: false, me: null,
   };
   const isStaff = () => !!state.me && state.me.role === "staff";
+  const locked = () => !isStaff() && Date.now() < REVEAL_AT;   // 공개 전: 운영진만 대진 보기
 
   /* ---------- 계산 ---------- */
   const done = (m) => m.r_score !== null && m.s_score !== null;
@@ -293,7 +296,18 @@
       }
       grid.append(card);
     }
-    view.append(grid, el("p", "thint", "이름을 누르면 그 선수의 대진을 볼 수 있어요"));
+    view.append(grid, el("p", "thint", locked() ? `대진은 ${REVEAL_TEXT}` : "이름을 누르면 그 선수의 대진을 볼 수 있어요"));
+  }
+
+  /* ---------- 공개 전 안내 ---------- */
+  function renderLocked(view) {
+    const box = el("div", "locked");
+    box.append(el("div", "locked-icon", "🔒"), el("b", "", REVEAL_TEXT), el("p", "", "대진은 대회 전날 저녁에 공개돼요.\n지금은 팀 확인만 할 수 있어요."));
+    const b = el("button", "locked-btn", "팀 확인 보기");
+    b.type = "button";
+    b.onclick = () => setTab("team");
+    box.append(b);
+    view.append(box);
   }
 
   function render() {
@@ -302,7 +316,8 @@
     renderSeg();
     const view = $("view");
     view.textContent = "";
-    if (state.tab === "round") renderRound(view);
+    if (state.tab !== "team" && locked()) renderLocked(view);
+    else if (state.tab === "round") renderRound(view);
     else if (state.tab === "all") renderAll(view);
     else if (state.tab === "team") renderTeams(view);
     else renderMine(view);
@@ -320,6 +335,10 @@
     if (["team", "mine", "round", "all"].includes(h)) return h;
     return "team";
   }
+
+  /* 공개 시각이 지나면 다시 그리기(화면 켜둔 경우 · 폰 잠금 후 돌아온 경우) */
+  if (Date.now() < REVEAL_AT) setTimeout(render, REVEAL_AT - Date.now() + 1000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
 
   /* 큰 점수판이 가려지면 상단에 작은 점수 */
   if ("IntersectionObserver" in window) {
