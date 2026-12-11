@@ -61,11 +61,33 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .hero-score .team span { font-size: 15px; font-weight: 700; }
 .hero-score .team.r span { color: var(--r); } .hero-score .team.s span { color: var(--s); }
 .hero-score strong { font-size: 52px; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.hero-score strong small { font-size: .5em; font-weight: 700; margin-left: 2px; letter-spacing: 0; }
 .hero-score > em { font-style: normal; font-size: 28px; color: var(--g200); font-weight: 700; padding: 0 12px 8px; }
 .hero-meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--g500); }
 .hero-meta b { color: var(--g700); font-weight: 700; }
-.hero-bar { height: 6px; border-radius: 3px; background: var(--g100); margin-top: 10px; overflow: hidden; }
-.hero-bar i { display: block; height: 100%; width: 0; background: var(--blue); border-radius: 3px; transition: width .3s; }
+.hero-meta .hm-s, .hero-meta .hm-r { font-weight: 700; opacity: 0; transition: opacity .4s; }
+.hero-meta .hm-s { color: var(--s); } .hero-meta .hm-r { color: var(--r); }
+.hero-meta #progress { position: absolute; left: 50%; transform: translateX(-50%); }
+.hero-meta { position: relative; }
+.hero:has(.tug.lead-s) .hm-s, .hero:has(.tug.lead-r) .hm-r { opacity: 1; }
+
+/* 포인트 줄다리기 바 */
+.tug { position: relative; height: 12px; margin-top: 10px; border-radius: 6px; background: var(--g100); }
+.tug-s, .tug-r { position: absolute; top: 0; bottom: 0; transition: width .9s cubic-bezier(.22, 1.2, .36, 1); overflow: hidden; }
+.tug-s { left: 0; width: calc(var(--p) - 1px); border-radius: 6px 0 0 6px; background: var(--s); }
+.tug-r { right: 0; width: calc(100% - var(--p) - 1px); border-radius: 0 6px 6px 0; background: var(--r); }
+.tug-s::after, .tug-r::after { content: ""; position: absolute; inset: 0; opacity: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%) 0 0 / 200% 100%; }
+.tug.lead-s .tug-s::after { opacity: 1; animation: tug-shine 1.8s linear infinite reverse; }
+.tug.lead-r .tug-r::after { opacity: 1; animation: tug-shine 1.8s linear infinite; }
+.tug-knob { position: absolute; top: 50%; left: var(--p); width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); transition: left .9s cubic-bezier(.22, 1.2, .36, 1); }
+.tug-knob::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--g300); transition: background .4s; }
+.tug.lead-s .tug-knob::after { background: var(--s); } .tug.lead-r .tug-knob::after { background: var(--r); }
+.tug.lead-s .tug-knob, .tug.lead-r .tug-knob { animation: tug-pulse 1.6s ease-in-out infinite; }
+@keyframes tug-shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes tug-pulse { 0%, 100% { box-shadow: 0 1px 4px rgba(0, 0, 0, .18); } 50% { box-shadow: 0 0 0 5px rgba(0, 0, 0, .06), 0 1px 4px rgba(0, 0, 0, .18); } }
+@media (prefers-reduced-motion: reduce) { .tug *, .tug *::after { animation: none !important; transition: none !important; } }
 
 .sec-title { font-size: 20px; font-weight: 700; margin: 22px 4px 10px; display: flex; align-items: baseline; gap: 8px; }
 .sec-title small { font-size: 14px; font-weight: 500; color: var(--g500); }
@@ -175,7 +197,7 @@ button.match:active, button.arow:active { background: var(--g50); }
 
 /* 상단 점수판 숨김(게임규칙 · 팀 확인) */
 body.no-score .hero, body.no-score .mini { display: none; }
-.hero-note { margin: 8px 0 -4px; text-align: right; font-size: 11px; color: var(--g300); }
+.hero-note { margin: 10px 0 -4px; text-align: right; font-size: 11px; color: var(--g300); }
 
 /* ---------- 게임규칙 ---------- */
 .rcard { background: var(--card); border-radius: var(--radius); padding: 18px 18px 10px; margin-bottom: 12px; }

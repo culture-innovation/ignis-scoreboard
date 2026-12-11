@@ -1,4 +1,4 @@
-/* IGNIS 연말대회 실시간 점수판 v2.4 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
+/* IGNIS 연말대회 실시간 점수판 v2.5 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
 (() => {
   "use strict";
   const KEY = "ignis2026";
@@ -73,20 +73,21 @@
     const all = [...state.matches.values()];
     const { rp, sp } = points(all);
     const n = all.filter(done).length;
-    const rg = all.reduce((s, m) => s + (m.r_score || 0), 0);
-    const sg = all.reduce((s, m) => s + (m.s_score || 0), 0);
-    $("rPts").textContent = rp; $("sPts").textContent = sp;
-    $("miniR").textContent = rp; $("miniS").textContent = sp;
-    $("rGames").textContent = rg; $("sGames").textContent = sg;
+    $("rPts").replaceChildren(String(rp), el("small", "", "P")); $("sPts").replaceChildren(String(sp), el("small", "", "P"));
+    $("miniR").textContent = `${rp}P`; $("miniS").textContent = `${sp}P`;
     $("progress").textContent = `${n} / ${TOTAL}경기`;
-    $("progressBar").style.width = `${(n / TOTAL) * 100}%`;
+    // 포인트 줄다리기: 50%에서 출발, 앞선 팀 쪽으로 밀림(차이가 클수록 더, 8~92% 사이)
+    const pos = Math.min(92, Math.max(8, 50 + (50 * (sp - rp)) / (Math.abs(sp) + Math.abs(rp) + 8)));
+    const tug = $("tug");
+    tug.style.setProperty("--p", `${pos}%`);
+    tug.classList.toggle("lead-s", sp > rp); tug.classList.toggle("lead-r", rp > sp);
     const st = $("status");
     st.className = "hero-status";
     if (n === 0) st.textContent = "대회 시작 전";
-    else if (rp === sp) st.textContent = "승점 동률";
+    else if (rp === sp) st.textContent = "포인트 동률";
     else {
       const w = rp > sp ? "R" : "S";
-      st.textContent = `${TEAM[w]} ${n < TOTAL ? `${Math.abs(rp - sp)}점 앞섬` : "승리"}`;
+      st.textContent = `${TEAM[w]} ${n < TOTAL ? `${Math.abs(rp - sp)}P 앞섬` : "승리"}`;
       st.classList.add(w.toLowerCase());
     }
   }
@@ -259,7 +260,7 @@
       // 팀 머리줄: 산타 왼쪽 · 루돌프 오른쪽(라운드 승점)
       const teams = el("div", "ateams");
       const { rp, sp } = points(ms);
-      teams.append(el("span", "s", k ? `${TEAM.S} ${signed(sp)}` : TEAM.S), el("span", "r", k ? `${signed(rp)} ${TEAM.R}` : TEAM.R));
+      teams.append(el("span", "s", k ? `${TEAM.S} ${signed(sp)}P` : TEAM.S), el("span", "r", k ? `${signed(rp)}P ${TEAM.R}` : TEAM.R));
       box.append(hd, teams);
       for (const m of ms) {
         const row = el("div", "arow");
@@ -303,7 +304,7 @@
   const RULES = [
     ["경기 방식", [
       ["경기 형식", "복식 · 두 팀 게임 수 합계 8게임 또는 한 팀이 6게임을 먼저 따면 종료(예: 5 : 3, 4 : 4, 6 : 0, 6 : 1)"],
-      ["승점", "승 3점 · 무승부(4 : 4) 1점 · 패 -1점 · 24경기 승점 합산으로 승리팀 결정"],
+      ["포인트", "승 3P · 무승부(4 : 4) 1P · 패 -1P · 24경기 포인트 합산으로 승리팀 결정"],
       ["팀 구성", "산타(팀장 최용호) 14명 vs 루돌프(팀장 서힘찬) 14명 · 팀별 남 7(6) · 여 7(8)"],
       ["종목 배치", "홀수 R(1 · 3 · 5): 남복 2 · 여복 2\n짝수 R(2 · 4 · 6): 남복 1 · 여복 1 · 혼복 2"],
       ["노애드", "듀스(40 : 40)에서 다음 1포인트로 게임 결정 · 리시브 팀이 받을 사람(듀스 · 애드 코트) 선택"],
@@ -324,7 +325,7 @@
     top.append(el("b", "rtitle", "IGNIS 연말대회 경기 규칙"),
       el("p", "rmeta", "2026. 12. 13 (일) 09:40 – 14:00\n유니온 테니스장 3 · 4 · 5 · 6코트 · 복식"));
     const pts = el("div", "rpts");
-    for (const [k, v, cls] of [["승", "+3", "win"], ["무", "+1", "draw"], ["패", "-1", "loss"]]) {
+    for (const [k, v, cls] of [["승", "+3P", "win"], ["무", "+1P", "draw"], ["패", "-1P", "loss"]]) {
       const t = el("div", `rpt ${cls}`);
       t.append(el("span", "", k), el("strong", "", v));
       pts.append(t);

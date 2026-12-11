@@ -37,7 +37,7 @@
   <div class="nav-row">
     <div class="nav-title"><i class="live" id="live" title="연결 중"></i>IGNIS 연말대회</div>
     <div class="mini" id="mini" aria-hidden="true">
-      <span class="s">산타 <b id="miniS">0</b></span><em>:</em><span class="r"><b id="miniR">0</b> 루돌프</span>
+      <span class="s">산타 <b id="miniS">0P</b></span><em>:</em><span class="r"><b id="miniR">0P</b> 루돌프</span>
     </div>
     <button type="button" class="me" id="me" hidden></button>
   </div>
@@ -60,11 +60,12 @@
       <div class="team r"><span>루돌프</span><strong id="rPts">0</strong></div>
     </div>
     <div class="hero-meta">
-      <span>획득 게임 <b id="sGames">0</b> : <b id="rGames">0</b></span>
+      <span class="hm-s">산타 우세</span>
       <span id="progress">0 / 24경기</span>
+      <span class="hm-r">루돌프 우세</span>
     </div>
-    <div class="hero-bar"><i id="progressBar"></i></div>
-    <p class="hero-note">승 3점 · 무 1점 · 패 -1점</p>
+    <div class="tug" id="tug" style="--p:50%"><i class="tug-s"></i><i class="tug-r"></i><b class="tug-knob"></b></div>
+    <p class="hero-note">승 3P · 무 1P · 패 -1P</p>
   </section>
   <section id="view"></section>
 </main>
