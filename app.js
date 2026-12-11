@@ -1,4 +1,4 @@
-/* IGNIS 연말대회 실시간 점수판 v2.3.1 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
+/* IGNIS 연말대회 실시간 점수판 v2.4 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
 (() => {
   "use strict";
   const KEY = "ignis2026";
@@ -39,6 +39,8 @@
   };
   const isStaff = () => !!state.me && state.me.role === "staff";
   const locked = () => !isStaff() && Date.now() < REVEAL_AT;   // 공개 전: 운영진만 대진 보기
+  const OPEN_TABS = ["rules", "team"];                          // 공개 전에도 보이는 탭
+  const NO_SCORE_TABS = ["rules", "team"];                      // 상단 팀별 점수판을 숨기는 탭
 
   /* ---------- 계산 ---------- */
   const done = (m) => m.r_score !== null && m.s_score !== null;
@@ -297,12 +299,61 @@
     view.append(grid, el("p", "thint", locked() ? `대진은 ${REVEAL_TEXT}` : "이름을 누르면 그 선수의 대진을 볼 수 있어요"));
   }
 
+  /* ---------- 게임규칙(엑셀 '경기 규칙' 시트) ---------- */
+  const RULES = [
+    ["경기 방식", [
+      ["경기 형식", "복식 · 두 팀 게임 수 합계 8게임 또는 한 팀이 6게임을 먼저 따면 종료(예: 5 : 3, 4 : 4, 6 : 0, 6 : 1)"],
+      ["승점", "승 3점 · 무승부(4 : 4) 1점 · 패 -1점 · 24경기 승점 합산으로 승리팀 결정"],
+      ["팀 구성", "산타(팀장 최용호) 14명 vs 루돌프(팀장 서힘찬) 14명 · 팀별 남 7(6) · 여 7(8)"],
+      ["종목 배치", "홀수 R(1 · 3 · 5): 남복 2 · 여복 2\n짝수 R(2 · 4 · 6): 남복 1 · 여복 1 · 혼복 2"],
+      ["노애드", "듀스(40 : 40)에서 다음 1포인트로 게임 결정 · 리시브 팀이 받을 사람(듀스 · 애드 코트) 선택"],
+      ["시간 제한", "시작 후 30분이 지나면 진행 중인 게임까지만 하고 종료 · 그때 게임 수로 승패 결정, 같으면 무승부"],
+      ["코트 체인지", "당일 날씨 상황에 따라 현장에서 결정"],
+      ["서브 · 코트 선택", "가위바위보로 결정 · 이긴 팀이 서브 · 리시브 · 코트 중 하나를 고르고, 진 팀이 나머지 선택"],
+    ]],
+    ["진행", [
+      ["시간표", "09:40 개회 → 10:00 랠리 → 1~3R 10:10 – 11:40 → 인터미션 11:40 – 11:50 → 4~6R 11:50 – 13:20"],
+      ["경기 전 준비", "웜업 랠리는 10:00 – 10:10에만 · 라운드 시작 전 서브 연습(투마) 1인 2개"],
+      ["라인 판정", "자기 쪽 코트에 떨어진 공은 그 팀이 판정 · 애매하면 '인'(상대에게 유리하게)"],
+      ["스코어 콜", "서버가 매 포인트 전 포인트 점수, 게임 시작 전 게임 점수를 크게 알림"],
+      ["결과 보고", "경기 종료 후 대진표 점수 칸에 양 팀 게임 수 기록"],
+      ["일찍 끝난 경기", "경기가 일찍 끝나면 결과 보고 후 남은 시간 자유 랠리 가능 · 다음 라운드 시작 시간은 그대로"],
+    ]],
+  ];
+  function renderRules(view) {
+    const top = el("div", "rcard rtop");
+    top.append(el("b", "rtitle", "IGNIS 연말대회 경기 규칙"),
+      el("p", "rmeta", "2026. 12. 13 (일) 10:00 – 14:00\n유니온 테니스장 3 · 4 · 5 · 6코트 · 복식"));
+    const pts = el("div", "rpts");
+    for (const [k, v, cls] of [["승", "+3", "win"], ["무", "+1", "draw"], ["패", "-1", "loss"]]) {
+      const t = el("div", `rpt ${cls}`);
+      t.append(el("span", "", k), el("strong", "", v));
+      pts.append(t);
+    }
+    top.append(pts, el("p", "rsum", "합산 8게임 또는 6게임 선취 · 노애드 · 30분 제한"));
+    view.append(top);
+    let no = 0;
+    for (const [title, items] of RULES) {
+      const card = el("div", "rcard");
+      card.append(el("div", "rsec", title));
+      for (const [k, v] of items) {
+        const row = el("div", "rrow");
+        row.append(el("span", "rno", ++no));
+        const body = el("div", "rbody");
+        body.append(el("b", "", k), el("p", "", v));
+        row.append(body);
+        card.append(row);
+      }
+      view.append(card);
+    }
+  }
+
   /* ---------- 공개 전 안내 ---------- */
   function renderLocked(view) {
     const box = el("div", "locked");
     const icon = el("div", "locked-icon");
     icon.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3" fill="currentColor"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
-    box.append(icon, el("b", "", REVEAL_TEXT), el("p", "", "대진은 대회 전날 저녁에 공개돼요.\n지금은 팀 확인만 할 수 있어요."));
+    box.append(icon, el("b", "", REVEAL_TEXT), el("p", "", "대진은 대회 전날 저녁에 공개돼요.\n지금은 게임규칙과 팀 확인만 볼 수 있어요."));
     const b = el("button", "locked-btn", "팀 확인 보기");
     b.type = "button";
     b.onclick = () => setTab("team");
@@ -314,9 +365,11 @@
     if (!state.matches.size) return;
     renderTop();
     renderSeg();
+    document.body.classList.toggle("no-score", NO_SCORE_TABS.includes(state.tab));
     const view = $("view");
     view.textContent = "";
-    if (state.tab !== "team" && locked()) renderLocked(view);
+    if (!OPEN_TABS.includes(state.tab) && locked()) renderLocked(view);
+    else if (state.tab === "rules") renderRules(view);
     else if (state.tab === "round") renderRound(view);
     else if (state.tab === "all") renderAll(view);
     else if (state.tab === "team") renderTeams(view);
@@ -332,8 +385,8 @@
   for (const b of $("seg").querySelectorAll("button")) b.onclick = () => setTab(b.dataset.tab);
   function defaultTab() {
     const h = location.hash.slice(1);
-    if (["team", "mine", "round", "all"].includes(h)) return h;
-    return "team";
+    if (["rules", "team", "mine", "round", "all"].includes(h)) return h;
+    return "rules";
   }
 
   /* 공개 시각이 지나면 다시 그리기(화면 켜둔 경우 · 폰 잠금 후 돌아온 경우) */
@@ -388,7 +441,7 @@
     state.who = ""; store.set("who", null);
     state.round = firstOpenRound();
     setMe({ name, pin, role: data });
-    setTab("team");
+    setTab("rules");
   };
   async function restoreSession() {
     const s = loadSession();

@@ -1,4 +1,4 @@
-/* IGNIS 연말대회 점수판 v2.2.1 — 토스 스타일 */
+/* IGNIS 연말대회 점수판 v2.4 — 토스 스타일 */
 :root {
   --bg: #f2f4f6; --card: #fff;
   --ink: #191f28; --g700: #333d4b; --g600: #4e5968; --g500: #6b7684; --g400: #8b95a1; --g300: #b0b8c1; --g200: #d1d6db; --g100: #e5e8eb; --g50: #f9fafb;
@@ -42,7 +42,9 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .seg { display: flex; gap: 4px; margin: 4px 20px 10px; padding: 4px; border-radius: 14px; background: var(--g100);
   max-width: 560px; }
 @media (min-width: 600px) { .seg { margin-left: auto; margin-right: auto; } }
-.seg button { flex: 1; height: 38px; border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--g500); }
+.seg button { flex: 1; min-width: 0; height: 38px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--g500);
+  white-space: nowrap; letter-spacing: -0.03em; }
+@media (max-width: 359px) { .seg button { font-size: 13px; letter-spacing: -0.05em; } }
 .seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
 
 /* ---------- 본문 ---------- */
@@ -171,7 +173,31 @@ button.match:active, button.arow:active { background: var(--g50); }
 .tperson small { font-size: 12px; color: var(--g400); white-space: nowrap; }
 .thint { text-align: center; font-size: 13px; color: var(--g400); margin: 14px 0 0; }
 
-.foot { text-align: center; font-size: 12px; color: var(--g400); margin-top: 24px; }
+/* 상단 점수판 숨김(게임규칙 · 팀 확인) */
+body.no-score .hero, body.no-score .mini { display: none; }
+.hero-note { margin: 8px 0 -4px; text-align: right; font-size: 11px; color: var(--g300); }
+
+/* ---------- 게임규칙 ---------- */
+.rcard { background: var(--card); border-radius: var(--radius); padding: 18px 18px 10px; margin-bottom: 12px; }
+.rtop { padding: 22px 20px 18px; }
+.rtitle { display: block; font-size: 20px; font-weight: 800; }
+.rmeta { margin: 6px 0 16px; font-size: 13px; line-height: 1.55; color: var(--g500); white-space: pre-line; }
+.rpts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rpt { border-radius: 14px; background: var(--g50); padding: 12px 0 10px; text-align: center; }
+.rpt span { display: block; font-size: 13px; font-weight: 700; color: var(--g500); }
+.rpt strong { display: block; margin-top: 2px; font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.rpt.win { background: var(--blue-bg); } .rpt.win strong, .rpt.win span { color: var(--blue); }
+.rpt.draw strong { color: var(--g700); }
+.rpt.loss strong { color: var(--g500); }
+.rsum { margin: 12px 0 0; font-size: 13px; color: var(--g500); text-align: center; }
+.rsec { font-size: 13px; font-weight: 700; color: var(--g400); padding: 0 2px 6px; }
+.rrow { display: flex; gap: 12px; padding: 12px 2px; border-top: 1px solid var(--g100); }
+.rsec + .rrow { border-top: 0; }
+.rno { flex: none; width: 24px; height: 24px; border-radius: 8px; background: var(--g100); color: var(--g600);
+  font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.rbody { min-width: 0; }
+.rbody b { display: block; font-size: 15px; font-weight: 700; color: var(--ink); line-height: 24px; }
+.rbody p { margin: 2px 0 0; font-size: 14px; line-height: 1.55; color: var(--g600); white-space: pre-line; word-break: keep-all; }
 .locked { background: var(--card); border-radius: var(--radius); padding: 40px 24px 28px; text-align: center; }
 .locked-icon { width: 56px; height: 56px; margin: 0 auto 16px; border-radius: 50%; background: var(--blue-bg); color: var(--blue);
   display: flex; align-items: center; justify-content: center; }
