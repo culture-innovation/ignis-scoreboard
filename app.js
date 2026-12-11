@@ -1,4 +1,4 @@
-/* IGNIS 연말대회 실시간 점수판 v2.3 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
+/* IGNIS 연말대회 실시간 점수판 v2.3.1 — 데이터: Supabase(ignis_2026_matches · ignis_2026_players) */
 (() => {
   "use strict";
   const KEY = "ignis2026";
@@ -272,8 +272,6 @@
 
   /* ---------- 팀 확인 ---------- */
   function renderTeams(view) {
-    const games = new Map();
-    for (const m of state.matches.values()) for (const n of [m.r1, m.r2, m.s1, m.s2]) games.set(n, (games.get(n) || 0) + 1);
     const grid = el("div", "teams");
     for (const t of ORDER) {
       const ps = state.players.filter((p) => p.team === t);
@@ -289,7 +287,7 @@
           b.type = "button";
           const nm = el("span", "tp-name", p.name);
           if (p.captain) nm.append(el("i", "cap", "팀장"));
-          b.append(nm, el("small", "", `${games.get(p.name) || 0}경기`));
+          b.append(nm);
           b.onclick = () => { state.who = p.name; store.set("who", p.name); setTab("mine"); };
           card.append(b);
         }
@@ -302,7 +300,9 @@
   /* ---------- 공개 전 안내 ---------- */
   function renderLocked(view) {
     const box = el("div", "locked");
-    box.append(el("div", "locked-icon", "🔒"), el("b", "", REVEAL_TEXT), el("p", "", "대진은 대회 전날 저녁에 공개돼요.\n지금은 팀 확인만 할 수 있어요."));
+    const icon = el("div", "locked-icon");
+    icon.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3" fill="currentColor"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    box.append(icon, el("b", "", REVEAL_TEXT), el("p", "", "대진은 대회 전날 저녁에 공개돼요.\n지금은 팀 확인만 할 수 있어요."));
     const b = el("button", "locked-btn", "팀 확인 보기");
     b.type = "button";
     b.onclick = () => setTab("team");
