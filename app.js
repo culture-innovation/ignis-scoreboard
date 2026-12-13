@@ -39,8 +39,8 @@
   };
   const isStaff = () => !!state.me && state.me.role === "staff";
   const locked = () => !isStaff() && Date.now() < REVEAL_AT;   // 공개 전: 운영진만 대진 보기
-  const OPEN_TABS = ["rules", "team"];                          // 공개 전에도 보이는 탭
-  const NO_SCORE_TABS = ["rules"];                                // 상단 팀별 점수판을 숨기는 탭
+  const OPEN_TABS = ["result", "rules", "team"];                          // 공개 전에도 보이는 탭
+  const NO_SCORE_TABS = ["result", "rules"];                              // 상단 팀별 점수판을 숨기는 탭
 
   /* ---------- 계산 ---------- */
   const done = (m) => m.r_score !== null && m.s_score !== null;
@@ -348,6 +348,93 @@
     }
   }
 
+  /* ---------- 대회 결과 ---------- */
+  const EVENTS = ["남복", "여복", "혼복"];
+  function tally(ms, side) {
+    const t = { W: 0, D: 0, L: 0, gf: 0, ga: 0, p: 0 };
+    for (const m of ms) {
+      if (!done(m)) continue;
+      const gf = scoreOf(m, side), ga = scoreOf(m, side === "S" ? "R" : "S");
+      const o = gf > ga ? "W" : gf < ga ? "L" : "D";
+      t[o]++; t.gf += gf; t.ga += ga; t.p += o === "W" ? 3 : o === "D" ? 1 : -1;
+    }
+    return t;
+  }
+  const wdl = (t) => `${t.W}승 ${t.D}무 ${t.L}패`;
+  function playerStats() {
+    const map = new Map();
+    for (const m of state.matches.values()) {
+      if (!done(m)) continue;
+      for (const [side, names] of [["S", [m.s1, m.s2]], ["R", [m.r1, m.r2]]]) {
+        const t1 = tally([m], side);
+        for (const n of names) {
+          const s = map.get(n) || { name: n, team: side, W: 0, D: 0, L: 0, gf: 0, ga: 0, p: 0 };
+          for (const k of ["W", "D", "L", "gf", "ga", "p"]) s[k] += t1[k];
+          map.set(n, s);
+        }
+      }
+    }
+    const g = new Map(state.players.map((p) => [p.name, p.gender]));
+    for (const s of map.values()) s.gender = g.get(s.name) || "";
+    return [...map.values()].sort((a, b) => b.p - a.p || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf);
+  }
+  function compareRow(label, sv, rv) {
+    const row = el("div", "cmp");
+    row.append(el("b", "s", sv), el("span", "", label), el("b", "r", rv));
+    return row;
+  }
+  function aceCard(title, p, big) {
+    const c = el("div", `ace${big ? " mvp" : ""}${p ? ` ${p.team.toLowerCase()}` : ""}`);
+    c.append(el("small", "", title));
+    if (!p) { c.append(el("b", "", "-")); return c; }
+    const nm = el("b", "", p.name);
+    c.append(nm, el("span", "ace-team", TEAM[p.team]),
+      el("p", "", `${wdl(p)} · 득실 ${signed(p.gf - p.ga)} · ${signed(p.p)}P`));
+    return c;
+  }
+  function renderResult(view) {
+    const all = [...state.matches.values()];
+    const n = all.filter(done).length;
+    const S = tally(all, "S"), R = tally(all, "R");
+    const top = el("div", "rcard res-top");
+    const head = el("div", "res-head");
+    const w = S.p === R.p ? "" : S.p > R.p ? "S" : "R";
+    head.append(el("span", `res-badge ${w.toLowerCase()}`, n < TOTAL ? `진행 중 · ${n} / ${TOTAL}경기` : w ? `${TEAM[w]} 승리` : "무승부"));
+    const sc = el("div", "res-score");
+    const side = (t, v) => { const d = el("div", `rs ${t.toLowerCase()}`); const st = el("strong", "", String(v)); st.append(el("small", "", "P")); d.append(el("span", "", TEAM[t]), st); return d; };
+    sc.append(side("S", S.p), el("em", "", ":"), side("R", R.p));
+    top.append(head, sc,
+      compareRow("승 · 무 · 패", `${S.W} · ${S.D} · ${S.L}`, `${R.W} · ${R.D} · ${R.L}`),
+      compareRow("득실차", signed(S.gf - S.ga), signed(R.gf - R.ga)),
+      compareRow("포인트", `${S.p}P`, `${R.p}P`));
+    view.append(top);
+
+    const ev = el("div", "rcard");
+    ev.append(el("div", "rsec", "종목별 결과"));
+    for (const e of EVENTS) {
+      const ms = all.filter((m) => m.event === e);
+      const s = tally(ms, "S"), r = tally(ms, "R");
+      const box = el("div", "evrow");
+      const h = el("div", "evhead");
+      const ew = s.p === r.p ? "" : s.p > r.p ? "S" : "R";
+      h.append(el("b", "", e), el("small", "", `${ms.length}경기`), el("span", `evwin ${ew.toLowerCase()}`, ew ? `${TEAM[ew]} 우세` : "동률"));
+      box.append(h, compareRow("승 · 무 · 패", `${s.W} · ${s.D} · ${s.L}`, `${r.W} · ${r.D} · ${r.L}`),
+        compareRow("득실차", signed(s.gf - s.ga), signed(r.gf - r.ga)), compareRow("포인트", `${s.p}P`, `${r.p}P`));
+      ev.append(box);
+    }
+    view.append(ev);
+
+    const ps = playerStats();
+    const ace = el("div", "rcard");
+    ace.append(el("div", "rsec", "에이스"));
+    ace.append(aceCard("전체 에이스", ps[0], true));
+    const grid = el("div", "ace-grid");
+    for (const t of ORDER) for (const [g, lb] of [["M", "남자"], ["W", "여자"]])
+      grid.append(aceCard(`${TEAM[t]} ${lb} 에이스`, ps.find((p) => p.team === t && p.gender === g)));
+    ace.append(grid, el("p", "ace-note", "포인트 → 득실차 → 딴 게임 순"));
+    view.append(ace);
+  }
+
   /* ---------- 공개 전 안내 ---------- */
   function renderLocked(view) {
     const box = el("div", "locked");
@@ -370,6 +457,7 @@
     view.textContent = "";
     if (!OPEN_TABS.includes(state.tab) && locked()) renderLocked(view);
     else if (state.tab === "rules") renderRules(view);
+    else if (state.tab === "result") renderResult(view);
     else if (state.tab === "round") renderRound(view);
     else if (state.tab === "all") renderAll(view);
     else if (state.tab === "team") renderTeams(view);
@@ -385,8 +473,9 @@
   for (const b of $("seg").querySelectorAll("button")) b.onclick = () => setTab(b.dataset.tab);
   function defaultTab() {
     const h = location.hash.slice(1);
-    if (["rules", "team", "mine", "round", "all"].includes(h)) return h;
-    return "rules";
+    if (h === "rules") return "result";
+    if (["result", "team", "mine", "round", "all"].includes(h)) return h;
+    return "result";
   }
 
   /* 공개 시각이 지나면 다시 그리기(화면 켜둔 경우 · 폰 잠금 후 돌아온 경우) */
@@ -441,7 +530,7 @@
     state.who = ""; store.set("who", null);
     state.round = firstOpenRound();
     setMe({ name, pin, role: data });
-    setTab("rules");
+    setTab("result");
   };
   async function restoreSession() {
     const s = loadSession();
