@@ -318,3 +318,4 @@ body.lock { overflow: hidden; }
 .ace-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ace-grid .ace p { font-size: 12px; }
 .ace-note { margin: 10px 0 6px; font-size: 11px; color: var(--g300); text-align: right; }
+.ace-one + .ace-one { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(0, 0, 0, .06); }

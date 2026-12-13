@@ -383,13 +383,23 @@
     row.append(el("b", "s", sv), el("span", "", label), el("b", "r", rv));
     return row;
   }
-  function aceCard(title, p, big) {
-    const c = el("div", `ace${big ? " mvp" : ""}${p ? ` ${p.team.toLowerCase()}` : ""}`);
+  /* 에이스: 1위와 승·무·패가 같은 선수는 모두 에이스 */
+  function aces(list) {
+    if (!list.length) return [];
+    const t = list[0];
+    return list.filter((p) => p.W === t.W && p.D === t.D && p.L === t.L);
+  }
+  function aceCard(title, ps, big) {
+    const team = ps.length ? ps[0].team.toLowerCase() : "";
+    const c = el("div", `ace${big ? " mvp" : ""} ${team}`);
     c.append(el("small", "", title));
-    if (!p) { c.append(el("b", "", "-")); return c; }
-    const nm = el("b", "", p.name);
-    c.append(nm, el("span", "ace-team", TEAM[p.team]),
-      el("p", "", `${wdl(p)} · 득실 ${signed(p.gf - p.ga)} · ${signed(p.p)}P`));
+    if (!ps.length) { c.append(el("b", "", "-")); return c; }
+    for (const p of ps) {
+      const one = el("div", "ace-one");
+      one.append(el("b", "", p.name), el("span", "ace-team", TEAM[p.team]),
+        el("p", "", `${wdl(p)} · 득실 ${signed(p.gf - p.ga)} · ${signed(p.p)}P`));
+      c.append(one);
+    }
     return c;
   }
   function renderResult(view) {
@@ -426,12 +436,12 @@
 
     const ps = playerStats();
     const ace = el("div", "rcard");
-    ace.append(el("div", "rsec", "에이스"));
-    ace.append(aceCard("전체 에이스", ps[0], true));
-    const grid = el("div", "ace-grid");
-    for (const t of ORDER) for (const [g, lb] of [["M", "남자"], ["W", "여자"]])
-      grid.append(aceCard(`${TEAM[t]} ${lb} 에이스`, ps.find((p) => p.team === t && p.gender === g)));
-    ace.append(grid, el("p", "ace-note", "포인트 → 득실차 → 딴 게임 순"));
+    ace.append(el("div", "rsec", "MVP"));
+    ace.append(aceCard("전체 MVP", aces(ps), true));
+    const grid = el("div", "ace-grid");   // 왼쪽 산타 · 오른쪽 루돌프
+    for (const [g, lb] of [["M", "남자"], ["W", "여자"]]) for (const t of ORDER)
+      grid.append(aceCard(`${TEAM[t]} ${lb} MVP`, aces(ps.filter((p) => p.team === t && p.gender === g))));
+    ace.append(grid, el("p", "ace-note", "승·무·패 기준 · 같으면 공동 MVP"));
     view.append(ace);
   }
 
